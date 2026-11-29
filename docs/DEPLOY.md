@@ -41,7 +41,7 @@ The client is embedded in the binary.
 ## 4. Verify, then register
 ```
 curl -sI https://app.pere.org.ua/             # 200
-curl -s  https://app.pere.org.ua/v1/topics    # 10 topics
+curl -s  https://app.pere.org.ua/v1/topics    # 11 topics
 ```
 Then @BotFather → the bot → Menu Button / Mini App URL `https://app.pere.org.ua`.
 Inside Telegram the requests carry `initData`; outside it they get `401` (correct).
