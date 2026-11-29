@@ -155,7 +155,7 @@ import * as recorder from "./recorder.mjs";
     dom.chatLog.innerHTML = '';
     setStatus('');
     addMsg('bot', welcomeOf(d));
-    if (startError) addMsg('bot', 'Не вдалося почати сесію: ' + startError.message);
+    if (startError) addMsg('bot', 'Не вдалося почати розмову: ' + startError.message);
     dom.catalogSection.classList.toggle('hidden', !(d.items || []).length); // nothing to order: no empty section
     dom.itemsCountBadge.textContent = (d.items || []).length ? `${d.items.length} ${plural(d.items.length, 'позиція', 'позиції', 'позицій')}` : 'лише розмова'; // topics without a catalog have nothing to order
 
@@ -327,7 +327,7 @@ import * as recorder from "./recorder.mjs";
   async function sendQuery(text) {
     if (!text || !text.trim()) return;
     if (!state.sessionId) {
-      addMsg('bot', 'Сесія ще не почалась. Оберіть тему ще раз або спробуйте пізніше.');
+      addMsg('bot', 'Розмова ще не почалась. Оберіть тему ще раз або спробуйте пізніше.');
       return;
     }
     const sid = state.sessionId;
@@ -549,7 +549,7 @@ import * as recorder from "./recorder.mjs";
 
     triggerHaptic('medium');
     dom.payStarsBtn.disabled = true;
-    dom.payStarsBtn.textContent = 'Формуємо рахунок у Stars...';
+    dom.payStarsBtn.textContent = 'Формуємо рахунок у Stars…';
     const resetBtn = () => {
       dom.payStarsBtn.disabled = false;
       dom.payStarsBtn.innerHTML = '<span>Підтвердити оплату через Stars</span><span>⭐</span>';
