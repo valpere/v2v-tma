@@ -1,12 +1,14 @@
 # Handoff — v2v-tma
 
-## Status (2026-10-15): thin client on the real engine
-The stub engine is gone. `cmd/server` embeds the Mini App and forwards `/v1/*` to
-the engine (`ENGINE_URL` = v2v-demo `WEB_ADDR`). Verified locally end to end through
-this server against a real engine (`WEB_DEV_AUTH=1`, `CHECKOUT=mock`): 10 topics,
-session, message with `ui_actions` + server cart, mock checkout. **Not verified:**
-inside real Telegram (needs HTTPS + a bot with a Mini App URL), a real Stars
-payment, voice.
+## Status (2026-11-29): live thin client on the real engine
+`cmd/server` embeds the Mini App and forwards `/v1/*` to the engine (`ENGINE_URL` =
+v2v-demo `WEB_ADDR`); no stub since 2026-10-15. Served over HTTPS at
+`https://app.pere.org.ua` since 2026-10-17 (`docs/DEPLOY.md`), `CHECKOUT=stars` on
+the engine. Verified locally end to end (`WEB_DEV_AUTH=1`, `CHECKOUT=mock`): 11
+topics, session, message with `ui_actions` + server cart, mock checkout; browser
+smoke `minions/e2e.sh tma` in v2v-demo. **Not verified:** a real Stars payment; voice
+inside the Telegram webview. While the engine runs text-only, `GET /v1/features`
+hides the mic and the sound toggle.
 
 ```
  Telegram bot (v2v-bot) ─┐
@@ -26,12 +28,11 @@ The bot that hosts the Mini App must be the one whose token is the engine's
 `successful_payment` to the engine's channel API. That is already implemented.
 
 ## Backlog, in order
-1. **HTTPS + register the Mini App.** Telegram opens Mini Apps only over HTTPS: same
-   Caddy as v2v-web (see its `docs/DEPLOY.md`), a name such as `app.<domain>`, then
-   @BotFather → the bot's Mini App URL. Engine env on the server: `WEB_ADDR`,
-   `TMA_BOT_TOKEN`, `CHECKOUT=stars`, and the live bot's token must equal it.
-2. **First real Stars payment** (small amount), then refund to verify the whole loop.
-3. **Voice — done, not yet verified inside Telegram.** The mic records (MediaRecorder) and posts the raw audio to the engine's `POST /v1/sessions/{id}/voice`; "Голос On" plays the engine's spoken reply (`audio_b64`), falling back to browser SpeechSynthesis. Without MediaRecorder it falls back to Web Speech. Headless-chromium check with a fake mic passed; the Telegram webview (mic permission, autoplay) is untested.
+1. ~~HTTPS~~ **done 2026-10-17** (`docs/DEPLOY.md`). The @BotFather Menu Button /
+   Mini App URL is set by hand (Valentyn).
+2. **First real Stars payment** (small amount), then refund to verify the whole loop —
+   postponed on purpose (Valentyn: last).
+3. **Voice — done, not yet verified inside Telegram.** The mic records (MediaRecorder) and posts the raw audio to the engine's `POST /v1/sessions/{id}/voice`; the sound toggle ("🔊 З озвучкою") plays the engine's spoken reply (`audio_b64`), falling back to browser SpeechSynthesis. Without MediaRecorder it falls back to Web Speech. Headless-chromium check with a fake mic passed; the Telegram webview (mic permission, autoplay) is untested.
 4. **Frontend debt, what is left**: quick prompts come from the engine (Ukrainian only); no i18n of the UI strings; `themeParams` / `MainButton` unused (the theme is fixed dark). Done: Tailwind CDN → committed `web/assets/tailwind.css` (`make css` to regenerate after changing classes), `lang` from the Telegram user, `app.js` split into ES modules (`core.mjs` pure helpers, `recorder.mjs`, `app.mjs`).
 5. **Client tests**: `web/test/*.test.mjs` (`node --test`) cover `core.mjs`. The DOM wiring in `app.mjs` has no tests.
 
