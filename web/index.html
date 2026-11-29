@@ -10,12 +10,12 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-purple-500 selection:text-white pb-28">
 
-  <!-- ВЕРХНЯ ШАПКА: Селектор домену та перемикач режимів -->
+  <!-- TOP BAR: topic selector and mode switches -->
   <header id="top-bar" class="hidden sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3">
-    <!-- навігація, індикатор/статус/Online й озвучка; назва, опис та іконка теми -- у картці нижче -->
+    <!-- navigation, indicator/status/Online and the sound toggle; the topic's name, description and icon are in the card below -->
     <div class="flex items-center justify-between gap-2">
       <button id="topic-btn" type="button" class="text-xs font-semibold text-purple-300 border border-purple-500/40 rounded-full px-3 py-1 hover:text-white active:scale-95 transition">← Теми</button>
-      <!-- індикатор (звукова хвиля), статус, Online: посередині між Теми та озвучкою -->
+      <!-- indicator (sound wave), status, Online: centred between the back button and the sound toggle -->
       <div id="audio-wave-container" class="flex-1 min-w-0 flex items-center justify-center gap-2">
         <div class="flex items-center gap-0.5 h-4 shrink-0">
           <div class="wave-bar w-0.5 bg-purple-500/50 rounded-full h-1"></div>
@@ -37,7 +37,7 @@
     </div>
   </header>
 
-  <!-- ВИБІР ТЕМИ: перший екран, поки нічого не обрано -->
+  <!-- TOPIC PICKER: the first screen, until a topic is chosen -->
   <section id="topic-picker" class="flex-1 p-4 max-w-md mx-auto w-full space-y-3">
     <h1 class="text-base font-bold text-white">Оберіть тему розмови</h1>
     <p class="text-xs text-slate-400">Це демо: кожна тема — окремий асистент зі своїм меню та цінами.</p>
@@ -45,10 +45,10 @@
     <p id="topic-picker-status" class="text-xs text-slate-500 text-center"></p>
   </section>
 
-  <!-- ГОЛОВНА ОБЛАСТЬ КОНТЕНТУ -->
+  <!-- MAIN CONTENT AREA -->
   <main id="concierge-view" class="hidden flex-1 p-4 max-w-md mx-auto w-full space-y-4">
 
-    <!-- БЛОК КОНСЬЄРЖА (AI ASSISTANT DIALOG & VISUALIZER) -->
+    <!-- CONCIERGE BLOCK (AI ASSISTANT DIALOG & VISUALIZER) -->
     <div class="bg-gradient-to-br from-slate-900 to-slate-900/80 rounded-2xl border border-purple-900/30 px-3 py-2.5 shadow-xl">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-lg shrink-0">
@@ -61,18 +61,18 @@
       </div>
     </div>
 
-    <!-- ШВИДКІ ПІДКАЗКИ (Quick Prompts) -->
+    <!-- QUICK PROMPTS -->
     <div class="space-y-1.5">
       <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1">Швидкі запити:</div>
       <div id="quick-prompts-container" class="flex flex-wrap gap-2">
-        <!-- Заповнюється динамічно -->
+        <!-- Filled dynamically -->
       </div>
     </div>
 
-    <!-- ІСТОРІЯ ЧАТУ -->
+    <!-- CHAT HISTORY -->
     <div id="chat-log" role="log" aria-live="polite" class="space-y-2 max-h-[45vh] overflow-y-auto pr-0.5"></div>
 
-    <!-- КАТАЛОГ ПОЗИЦІЙ / МЕНЮ ДОМЕНУ -->
+    <!-- CATALOG / THE TOPIC'S MENU -->
     <div id="catalog-section" class="space-y-2.5">
       <div class="flex items-center justify-between px-1">
         <div class="text-xs font-bold uppercase tracking-wider text-slate-300">Каталог та послуги</div>
@@ -80,17 +80,17 @@
       </div>
 
       <div id="catalog-items-container" class="space-y-2.5">
-        <!-- Картки товарів заповнюються скриптом -->
+        <!-- Item cards are filled by the script -->
       </div>
     </div>
 
   </main>
 
-  <!-- ПЛАВАЮЧА НИЖНЯ ПАНЕЛЬ: ВВІД ТЕКСТУ + КНОПКА PUSH-TO-TALK + ВІДЖЕТ КОШИКА -->
+  <!-- FLOATING BOTTOM BAR: TEXT INPUT + PUSH-TO-TALK BUTTON + CART WIDGET -->
   <footer id="bottom-bar" class="hidden fixed bottom-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 px-4 py-2.5">
     <div class="max-w-md mx-auto space-y-2">
 
-      <!-- Рядок вводу тексту та мікрофон -->
+      <!-- Text input row and the microphone -->
       <div class="flex items-center gap-2">
         <div class="relative flex-1">
           <input 
@@ -104,13 +104,13 @@
           </button>
         </div>
 
-        <!-- Кнопка мікрофона Push-to-Talk -->
+        <!-- Push-to-talk microphone button -->
         <button id="mic-btn" class="relative w-10 h-10 rounded-xl bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center shadow-lg shadow-purple-600/30 transition shrink-0 active:scale-95">
           <span id="mic-icon" class="text-lg">🎙️</span>
         </button>
       </div>
 
-      <!-- ВІДЖЕТ КОШИКА ТА КНОПКА ОПЛАТИ (STARS) -->
+      <!-- CART WIDGET AND PAY BUTTON (STARS) -->
       <div id="cart-bar" class="hidden items-center justify-between bg-slate-800/90 border border-purple-500/30 rounded-xl px-3 py-2">
         <div class="flex items-center gap-2">
           <span class="text-base">🛒</span>
@@ -130,7 +130,7 @@
     </div>
   </footer>
 
-  <!-- МОДАЛЬНЕ ВІКНО КОШИКА ТА ПЕРЕВІРКИ ЗАМОВЛЕННЯ -->
+  <!-- CART AND ORDER REVIEW MODAL -->
   <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -142,7 +142,7 @@
       </div>
 
       <div id="modal-cart-items" class="flex-1 overflow-y-auto space-y-2 py-1 pr-1">
-        <!-- Список позицій кошика -->
+        <!-- Cart lines -->
       </div>
 
       <div class="border-t border-slate-800 pt-3 space-y-2">

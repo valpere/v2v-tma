@@ -5,17 +5,17 @@
 import { esc, qtyOf as qtyIn, plural, langOf, makeApi, b64ToBytes, welcomeOf } from "./core.mjs";
 import * as recorder from "./recorder.mjs";
 
-  // 1. Ініціалізація Telegram WebApp
+  // 1. Telegram WebApp initialisation
   const tg = window.Telegram?.WebApp;
   if (tg) {
     tg.ready();
     tg.expand();
-    // Налаштування кольору заголовка під тему
+    // Header colour to match the theme
     if (tg.setHeaderColor) tg.setHeaderColor('#0f172a');
     if (tg.setBackgroundColor) tg.setBackgroundColor('#020617');
   }
 
-  // 2. Стан додатку
+  // 2. App state
   const state = {
     domainId: null, // nothing is chosen until the user picks a topic
     domains: {},
@@ -28,7 +28,7 @@ import * as recorder from "./recorder.mjs";
     audioChunks: []
   };
 
-  // 3. Елементи DOM
+  // 3. DOM elements
   const dom = {
     topicBtn: document.getElementById('topic-btn'),
     domainName: document.getElementById('domain-name'),
@@ -67,7 +67,7 @@ import * as recorder from "./recorder.mjs";
     waveBars: document.querySelectorAll('.wave-bar')
   };
 
-  // 4. Допоміжний Haptic Feedback
+  // 4. Haptic feedback helper
   function triggerHaptic(type = 'light') {
     if (tg?.HapticFeedback) {
       if (type === 'success' || type === 'error' || type === 'warning') {
@@ -86,7 +86,7 @@ import * as recorder from "./recorder.mjs";
     if (tg?.showAlert) tg.showAlert(msg); else alert(msg);
   }
 
-  // 5. Завантаження доменів та каталогу
+  // 5. Loading topics and the catalog
   async function loadDomains() {
     try {
       // a text-only engine reports no voice: hide the mic and the sound toggle (an older engine has no /v1/features: keep them)
@@ -163,7 +163,7 @@ import * as recorder from "./recorder.mjs";
     state.quickPrompts = d.quick_prompts;
     renderPrompts([]);
 
-    // Каталог товарів
+    // Item catalog
     dom.catalogItems.innerHTML = '';
     (d.items || []).forEach(item => {
       const card = document.createElement('div');
@@ -238,7 +238,7 @@ import * as recorder from "./recorder.mjs";
       dom.cartBar.classList.remove('flex');
     }
 
-    // Оновлення модалки
+    // Modal refresh
     dom.modalTotalUAH.textContent = `${totalUAH} грн`;
     dom.modalTotalStars.textContent = `${totalStars} ⭐`;
     renderModalItems();
@@ -289,8 +289,8 @@ import * as recorder from "./recorder.mjs";
     dom.conciergeMessage.textContent = text;
   }
 
-  // Швидкі підказки: відповіді на слот, який бот питає наступним (`suggestions` рушія),
-  // інакше власні підказки теми.
+  // Quick prompts: answers to the slot the bot asks next (the engine's `suggestions`),
+  // otherwise the topic's own prompts.
   const promptKey = t => t.toLowerCase().replace(/[\s.!?…]+$/g, '').replace(/\s+/g, ' ').trim();
 
   function renderPrompts(suggestions) {
@@ -323,7 +323,7 @@ import * as recorder from "./recorder.mjs";
     applyUIActions(data.ui_actions || []);
   }
 
-  // 7. Відправка запитів до AI-Консьєржа
+  // 7. Sending requests to the AI concierge
   async function sendQuery(text) {
     if (!text || !text.trim()) return;
     if (!state.sessionId) {
@@ -347,7 +347,7 @@ import * as recorder from "./recorder.mjs";
     }
   }
 
-  // 8. Виконання UI-дій, отриманих від LLM
+  // 8. Applying the UI actions returned by the LLM
   function applyUIActions(actions) {
     actions.forEach(act => {
       switch (act.type) {
@@ -378,7 +378,7 @@ import * as recorder from "./recorder.mjs";
     });
   }
 
-  // 9. Озвучення тексту (Client-Side Zero-Cost SpeechSynthesis)
+  // 9. Speaking text (client-side, zero-cost SpeechSynthesis)
   function speakText(text) {
     if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
@@ -391,7 +391,7 @@ import * as recorder from "./recorder.mjs";
     window.speechSynthesis.speak(utterance);
   }
 
-  // 10. Анімація звукової хвилі
+  // 10. Sound-wave animation
   let waveInterval = null;
   function animateWave(active) {
     if (active) {
@@ -410,8 +410,8 @@ import * as recorder from "./recorder.mjs";
     }
   }
 
-  // 11. Голос. Основний шлях: запис мікрофона -> STT рушія (працює у вебв'ю Telegram,
-  // де Web Speech часто немає). Без MediaRecorder -- запасний браузерний розпізнавач.
+  // 11. Voice. Main path: microphone recording -> the engine's STT (works in the Telegram webview,
+  // where Web Speech is often missing). Without MediaRecorder -- the browser recogniser as a fallback.
   let recording = null;
 
   function setMicBusy(on) {
@@ -533,7 +533,7 @@ import * as recorder from "./recorder.mjs";
     }
   }
 
-  // 12. Оплата через Telegram Stars
+  // 12. Telegram Stars payment
   async function clearCart() {
     try {
       state.cart = await api.json('DELETE', `/v1/sessions/${state.sessionId}/cart`);
@@ -561,7 +561,7 @@ import * as recorder from "./recorder.mjs";
       resetBtn();
 
       if (!data.mock && tg?.openInvoice) {
-        // Офіційна платіжна шторка Telegram Stars
+        // The official Telegram Stars payment sheet
         tg.openInvoice(data.invoice_url, (status) => {
           if (status === 'paid') {
             triggerHaptic('success');
@@ -572,7 +572,7 @@ import * as recorder from "./recorder.mjs";
           }
         });
       } else {
-        // Демо-режим: сервер без токена бота повертає фейкове посилання
+        // Demo mode: a server without a bot token returns a fake link
         triggerHaptic('success');
         notify(`[Demo] Рахунок на ${data.stars} ⭐ сформовано (оплата не виконується).`);
         clearCart();
@@ -591,7 +591,7 @@ import * as recorder from "./recorder.mjs";
     dom.checkoutModal.classList.add('hidden');
   }
 
-  // 13. Обробники подій
+  // 13. Event handlers
   dom.topicBtn.onclick = () => {
     triggerHaptic('light');
     showPicker();
@@ -633,5 +633,5 @@ import * as recorder from "./recorder.mjs";
     payWithStars();
   };
 
-  // Початковий старт
+  // Initial start
   loadDomains();
