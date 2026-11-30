@@ -27,6 +27,11 @@ The bot that hosts the Mini App must be the one whose token is the engine's
 `TMA_BOT_TOKEN`, and **v2v-bot** (same token) relays `pre_checkout_query` /
 `successful_payment` to the engine's channel API. That is already implemented.
 
+**Demo shop deep link:** `?startapp=shop_<slug>` (Telegram `start_param`) or `?shop=<slug>`
+opens that shop's chat only (`tenantTopicFrom` in `core.mjs`, `GET /v1/topics/{id}`): no picker,
+no "← Теми"; `404` / `410` show a fixed line. Browser check in v2v-demo:
+`minions/e2e.sh tma-shop 'http://127.0.0.1:8085/?shop=<slug>'` (engine with `TENANTS_DIR`).
+
 ## Backlog, in order
 1. ~~HTTPS~~ **done 2026-10-17** (`docs/DEPLOY.md`). The @BotFather Menu Button /
    Mini App URL is set by hand (Valentyn).

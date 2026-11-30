@@ -2,7 +2,7 @@
  * v2v-tma client: Telegram WebApp SDK, text/voice, server-owned cart, Stars checkout.
  * Pure helpers live in core.mjs (unit-tested), microphone capture in recorder.mjs.
  */
-import { esc, qtyOf as qtyIn, plural, langOf, makeApi, b64ToBytes, welcomeOf } from "./core.mjs";
+import { esc, qtyOf as qtyIn, plural, langOf, makeApi, b64ToBytes, welcomeOf, tenantTopicFrom } from "./core.mjs";
 import * as recorder from "./recorder.mjs";
 
   // 1. Telegram WebApp initialisation
@@ -18,6 +18,7 @@ import * as recorder from "./recorder.mjs";
   // 2. App state
   const state = {
     domainId: null, // nothing is chosen until the user picks a topic
+    lockedTopic: null, // a demo shop opened by a deep link: no way back to the topic picker
     domains: {},
     sessionId: null,
     said: new Set(), // texts the client already sent (a button with the same text is not offered again)
@@ -81,6 +82,7 @@ import * as recorder from "./recorder.mjs";
   // every call carries the Telegram initData; the server enforces it
   const api = makeApi(window.fetch.bind(window), tg?.initData || "");
   const LANG = langOf(tg?.initDataUnsafe?.user?.language_code);
+  state.lockedTopic = tenantTopicFrom(tg?.initDataUnsafe?.start_param, window.location.search);
 
   function notify(msg) {
     if (tg?.showAlert) tg.showAlert(msg); else alert(msg);
@@ -93,11 +95,29 @@ import * as recorder from "./recorder.mjs";
       const features = await api.json('GET', '/v1/features').catch(() => ({}));
       if (features.voice_in === false) dom.micBtn.classList.add('hidden');
       if (features.voice_out === false) dom.voiceToggle.classList.add('hidden');
+      if (state.lockedTopic) return loadLockedTopic();
       const data = await api.json('GET', '/v1/topics');
       data.forEach(d => state.domains[d.id] = d);
       renderPicker(data);
     } catch (err) {
       dom.pickerStatus.textContent = 'Сервер недоступний. Спробуйте пізніше.';
+      console.warn('API error:', err);
+    }
+  }
+
+  // A deep link to one demo shop (?startapp=shop_<slug>): that shop's chat only, never the
+  // other topics — also when it is missing or has ended.
+  async function loadLockedTopic() {
+    dom.topicBtn.classList.add('hidden');
+    try {
+      const d = await api.json('GET', '/v1/topics/' + encodeURIComponent(state.lockedTopic));
+      state.domains[d.id] = d;
+      renderDomain(d.id);
+    } catch (err) {
+      dom.pickerStatus.textContent =
+        err.status === 404 ? 'Демо-магазин не знайдено. Перевірте посилання.' :
+        err.status === 410 ? 'Термін дії цього демо завершився. Напишіть менеджеру, щоб продовжити або підключити магазин.' :
+        'Сервер недоступний. Спробуйте пізніше.';
       console.warn('API error:', err);
     }
   }
@@ -121,6 +141,7 @@ import * as recorder from "./recorder.mjs";
 
   function showPicker() {
     if (recording) return; // finish the voice turn first
+    if (state.lockedTopic && state.domainId) return; // a deep-linked shop has no picker to go back to
     state.sessionId = null; // replies still in flight belong to the topic being left
     dom.picker.classList.remove('hidden');
     dom.view.classList.add('hidden');
