@@ -37,7 +37,11 @@ export function makeApi(fetchFn, initData) {
   async function run(url, init) {
     const res = await fetchFn(url, init);
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+    if (!res.ok) {
+      const err = new Error(data.error || 'HTTP ' + res.status);
+      err.status = res.status; // 404 / 410 mean different things to a deep link
+      throw err;
+    }
     return data;
   }
   return {
@@ -83,4 +87,19 @@ export function encodeWav(chunks, inRate, outRate = 16000) {
 export function welcomeOf(topic) {
   const w = (topic.welcome || '').trim();
   return w && w !== (topic.tagline || '').trim() ? w : 'Чим можу допомогти? Напишіть або скажіть голосом.';
+}
+
+// A demo shop slug, as the engine accepts it.
+const SHOP_SLUG = /^[a-z0-9][a-z0-9_]{2,47}$/;
+
+// tenantTopicFrom is the demo shop a deep link opens: Telegram's start_param
+// ("shop_<slug>", from t.me/<bot>/<app>?startapp=shop_<slug>) or, for a plain
+// browser, ?shop=<slug>. null = no (valid) deep link: show the topic picker.
+export function tenantTopicFrom(startParam, search) {
+  const fromParam = (p) => {
+    const slug = (p || '').startsWith('shop_') ? p.slice(5) : p;
+    return SHOP_SLUG.test(slug || '') ? 'shop_' + slug : null;
+  };
+  if (startParam) return (startParam.startsWith('shop_') && fromParam(startParam)) || null;
+  return fromParam(new URLSearchParams(search || '').get('shop'));
 }

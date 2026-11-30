@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { esc, qtyOf, plural, langOf, secondsOf, makeApi, b64ToBytes } from '../assets/core.mjs';
+import { esc, qtyOf, plural, langOf, secondsOf, makeApi, b64ToBytes, tenantTopicFrom } from '../assets/core.mjs';
 
 test('esc escapes markup and tolerates null', () => {
   assert.equal(esc('<b a="x">&\''), '&lt;b a=&quot;x&quot;&gt;&amp;&#39;');
@@ -122,4 +122,22 @@ test('welcomeOf: the topic welcome, but never a repeat of the tagline shown abov
   assert.equal(welcomeOf({ welcome: 'Вітаю!', tagline: 'Піца' }), 'Вітаю!');
   assert.match(welcomeOf({ welcome: 'Піца', tagline: 'Піца' }), /Чим можу допомогти/); // the engine falls back to the tagline
   assert.match(welcomeOf({ tagline: 'Піца' }), /Чим можу допомогти/);
+});
+
+test('tenantTopicFrom reads a shop deep link from start_param or ?shop=', () => {
+  assert.equal(tenantTopicFrom('shop_test_sneakers', ''), 'shop_test_sneakers');
+  assert.equal(tenantTopicFrom(undefined, '?shop=test_sneakers'), 'shop_test_sneakers');
+  assert.equal(tenantTopicFrom('', '?x=1&shop=shop_test_sneakers'), 'shop_test_sneakers');
+  assert.equal(tenantTopicFrom('shop_test_sneakers', '?shop=other_shop'), 'shop_test_sneakers'); // Telegram's wins
+  for (const bad of ['shop_../etc', 'shop_AB', 'shop_ab', 'promo42', 'shop_', '']) {
+    assert.equal(tenantTopicFrom(bad, ''), null, bad);
+  }
+  assert.equal(tenantTopicFrom(null, '?shop=..%2Fetc'), null);
+  assert.equal(tenantTopicFrom(null, '?shop=' + 'a'.repeat(49)), null);
+  assert.equal(tenantTopicFrom(null, ''), null);
+});
+
+test('makeApi errors carry the HTTP status', async () => {
+  const api = makeApi(async () => ({ ok: false, status: 410, json: async () => ({ error: 'this demo has ended' }) }), '');
+  await assert.rejects(api.json('GET', '/v1/topics/shop_x'), (err) => err.status === 410 && err.message === 'this demo has ended');
 });
